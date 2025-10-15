@@ -1,19 +1,13 @@
 using System.Security.Claims;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using TaskManager.Application.DTOs;
-using TaskManager.Application.Exceptions;
 using TaskManager.Application.Services;
-using TaskManager.Domain.Entities;
 
 namespace TaskManager.Api.Controllers;
 
-[ApiController]
 [Route("api/[controller]")]
-public class ProjectController(
-    ProjectService _projectService) : ControllerBase
+public class ProjectController(ProjectService _projectService) : BaseController
 {
     private readonly ProjectService projectService = _projectService;
 
@@ -23,109 +17,76 @@ public class ProjectController(
     {
         try
         {
-            return Ok(await projectService.GetProjectsAsync(cancellationToken));
+            var projects = await projectService.GetProjectsAsync(cancellationToken);
+            return Ok(projects);
         }
-        catch (OperationCanceledException ex)
+        catch (Exception ex)
         {
-            return StatusCode(499, new { message = ex.Message, time = DateTime.Now });
-        }
-        catch (NotFoundException ex)
-        {
-            return StatusCode(404, new { message = ex.Message, time = DateTime.Now });
-        }
-        catch (ProjectServiceException ex)
-        {
-            return StatusCode(500, new { message = ex.Message, time = DateTime.Now });
+            return HandleException(ex);
         }
     }
 
     [Authorize]
-    [HttpGet("{id}")]
+    [HttpGet("{id:guid}")]
     public async Task<IActionResult> GetById(Guid id, CancellationToken cancellationToken)
     {
         try
         {
-            return Ok(await projectService.GetProjectAsync(id, cancellationToken));
+            var project = await projectService.GetProjectAsync(id, cancellationToken);
+            return Ok(project);
         }
-        catch (OperationCanceledException ex)
+        catch (Exception ex)
         {
-            return StatusCode(499, new { message = ex.Message, time = DateTime.Now });
-        }
-        catch (NotFoundException ex)
-        {
-            return StatusCode(404, new { message = ex.Message, time = DateTime.Now });
-        }
-        catch (ProjectServiceException ex)
-        {
-            return StatusCode(500, new { message = ex.Message, time = DateTime.Now });
+            return HandleException(ex);
         }
     }
 
-
     [Authorize]
     [HttpPost]
-    public async Task<IActionResult> Create(CreateProjectDto dto, CancellationToken cancellationToken)
+    public async Task<IActionResult> Create([FromBody] CreateProjectDto dto, CancellationToken cancellationToken)
     {
         try
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            return Ok(await projectService.CreateProjectAsync(Guid.Parse(userId!), dto, cancellationToken));
+            if (userId is null)
+                return Unauthorized(new { message = "Invalid or missing user ID" });
+
+            var project = await projectService.CreateProjectAsync(Guid.Parse(userId), dto, cancellationToken);
+            return Ok(project);
         }
-        catch (OperationCanceledException ex)
+        catch (Exception ex)
         {
-            return StatusCode(499, new { message = ex.Message, time = DateTime.Now });
-        }
-        catch (ArgumentNullException ex)
-        {
-            return StatusCode(444, new { message = ex.Message });
-        }
-        catch (ProjectServiceException ex)
-        {
-            return StatusCode(500, new { message = ex.Message, time = DateTime.Now });
+            return HandleException(ex);
         }
     }
 
     [Authorize]
-    [HttpPut]
-    public async Task<IActionResult> Update(Guid id, UpdateProjectDto dto, CancellationToken cancellationToken)
+    [HttpPut("{id:guid}")]
+    public async Task<IActionResult> Update(Guid id, [FromBody] UpdateProjectDto dto, CancellationToken cancellationToken)
     {
         try
         {
-            return Ok(await projectService.UpdateProjectAsync(id, dto, cancellationToken));
+            var updatedProject = await projectService.UpdateProjectAsync(id, dto, cancellationToken);
+            return Ok(updatedProject);
         }
-        catch (OperationCanceledException ex)
+        catch (Exception ex)
         {
-            return StatusCode(499, new { message = ex.Message, time = DateTime.Now });
-        }
-        catch (NotFoundException ex)
-        {
-            return StatusCode(404, new { message = ex.Message, time = DateTime.Now });
-        }
-        catch (ProjectServiceException ex)
-        {
-            return StatusCode(500, new { message = ex.Message, time = DateTime.Now });
+            return HandleException(ex);
         }
     }
 
     [Authorize]
-    [HttpDelete]
+    [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
         try
         {
-            return Ok(await projectService.DeleteProjectAsync(id, cancellationToken));
+            var result = await projectService.DeleteProjectAsync(id, cancellationToken);
+            return Ok(result);
         }
-        catch (OperationCanceledException ex)
+        catch (Exception ex)
         {
-            return StatusCode(499, new { message = ex.Message, time = DateTime.Now });
-        }
-        catch (NotFoundException ex)
-        {
-            return StatusCode(404, new { message = ex.Message, time = DateTime.Now });
-        }
-        catch (ProjectServiceException ex)
-        {
-            return StatusCode(500, new { message = ex.Message, time = DateTime.Now });
+            return HandleException(ex);
         }
     }
 }

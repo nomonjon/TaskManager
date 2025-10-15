@@ -32,7 +32,7 @@ public class TaskItemService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Error while retrieving taskItems");
-            throw new TaskItemServiceException("Failed to retrieve taskItems. Please try again later.", ex);
+            throw new ServicesException("Failed to retrieve taskItems. Please try again later.", ex);
         }
     }
 
@@ -58,7 +58,7 @@ public class TaskItemService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Error while retrieving taskItem with id {id}", id);
-            throw new TaskItemServiceException("Failed to retrieve taskItem. Please try again later.", ex);
+            throw new ServicesException("Failed to retrieve taskItem. Please try again later.", ex);
         }
     }
 
@@ -95,7 +95,7 @@ public class TaskItemService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Error while creating taskItem");
-            throw new TaskItemServiceException("Failed to create taskItem. Please try again later.", ex);
+            throw new ServicesException("Failed to create taskItem. Please try again later.", ex);
         }
     }
 
@@ -125,7 +125,7 @@ public class TaskItemService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Error while updating taskItem");
-            throw new TaskItemServiceException("Failed to update taskItem. Please try again later.", ex);
+            throw new ServicesException("Failed to update taskItem. Please try again later.", ex);
         }
     }
 
@@ -152,7 +152,7 @@ public class TaskItemService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Error while deleting taskItem");
-            throw new TaskItemServiceException("Failed to delete taskItem. Please try again later.", ex);
+            throw new ServicesException("Failed to delete taskItem. Please try again later.", ex);
         }
     }
 }

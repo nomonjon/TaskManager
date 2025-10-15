@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Reflection.Metadata;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
@@ -10,9 +11,8 @@ namespace TaskManager.Api.Controllers;
 
 
 
-[ApiController]
 [Route("api/[controller]")]
-public class TaskItemController(TaskItemService _taskItemService) : ControllerBase
+public class TaskItemController(TaskItemService _taskItemService) : BaseController
 {
     private readonly TaskItemService taskItemService = _taskItemService;
 
@@ -20,43 +20,80 @@ public class TaskItemController(TaskItemService _taskItemService) : ControllerBa
     [HttpPost]
     public async Task<IActionResult> Create(Guid projectId, CreateTaskItemDto taskDto, CancellationToken cancellationToken)
     {
-        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        var taskItem = await taskItemService.CreateTaskItemAsync(projectId, Guid.Parse(userId!), taskDto, cancellationToken);
+        try
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var taskItem = await taskItemService.CreateTaskItemAsync(projectId, Guid.Parse(userId!), taskDto, cancellationToken);
 
-        return Ok(taskItem);
+            return Ok(taskItem);
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
     }
 
     [Authorize]
     [HttpGet]
     public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
     {
-        var tasks = await taskItemService.GetTaskItemsAsync(cancellationToken);
+        try
+        {
+            var tasks = await taskItemService.GetTaskItemsAsync(cancellationToken);
 
-        return Ok(tasks);
+            return Ok(tasks);
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
     }
 
     [Authorize]
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(Guid id, CancellationToken cancellationToken)
     {
-        var task = await taskItemService.GetTaskItemAsync(id, cancellationToken);
+        try
+        {
+            var task = await taskItemService.GetTaskItemAsync(id, cancellationToken);
 
-        return Ok(task);
+            return Ok(task);
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
     }
 
     [Authorize]
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(Guid id, UpdateTaskItemDto dto, CancellationToken cancellationToken)
     {
-        var task = await taskItemService.UpdateTaskItemAsync(id, dto, cancellationToken);
+        try
+        {
+            var task = await taskItemService.UpdateTaskItemAsync(id, dto, cancellationToken);
 
-        return Ok(task);
+            return Ok(task);
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
     }
 
     [Authorize]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
-        return Ok(await taskItemService.DeleteTaskItemAsync(id, cancellationToken));
+        try
+        {
+            return Ok(await taskItemService.DeleteTaskItemAsync(id, cancellationToken));
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
+
+            
     }
 }

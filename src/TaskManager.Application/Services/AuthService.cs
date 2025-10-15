@@ -58,7 +58,7 @@ public class AuthService(IUserRepo _userRepo,
         catch (Exception ex)
         {
             logger.LogError(ex, "Error while retrieving users");
-            throw new UserServiceException("Failed to retrieve users. Please try again later.", ex);
+            throw new ServicesException("Failed to retrieve users. Please try again later.", ex);
         }
     }
 
@@ -89,7 +89,7 @@ public class AuthService(IUserRepo _userRepo,
         catch (Exception ex)
         {
             logger.LogError(ex, "Error while retrieving user");
-            throw new UserServiceException("Failed to retrieve user. Please try again later.", ex);
+            throw new ServicesException("Failed to retrieve user. Please try again later.", ex);
         }
     }
 
@@ -121,7 +121,7 @@ public class AuthService(IUserRepo _userRepo,
         catch (Exception ex)
         {
             logger.LogError(ex, "Error while updating user with id {id}", id);
-            throw new UserServiceException("Failed to update user. Please try again later.", ex);
+            throw new ServicesException("Failed to update user. Please try again later.", ex);
         }
     }
 
@@ -151,7 +151,7 @@ public class AuthService(IUserRepo _userRepo,
         catch (Exception ex)
         {
             logger.LogError(ex, "Error while deleting user with id {id}", id);
-            throw new UserServiceException("Failed to delete user. Please try again later.", ex);
+            throw new ServicesException("Failed to delete user. Please try again later.", ex);
         }
     }
 }

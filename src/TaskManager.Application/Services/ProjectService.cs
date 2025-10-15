@@ -31,7 +31,7 @@ public class ProjectService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Error while retrieving projects");
-            throw new ProjectServiceException("Failed to retrieve projects. Please try again later.", ex);
+            throw new ServicesException("Failed to retrieve projects. Please try again later.", ex);
         }
 
     }
@@ -58,7 +58,7 @@ public class ProjectService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Error while retrieving project with id {id}", id);
-            throw new ProjectServiceException("Failed to retrieve project. Please try again later.", ex);
+            throw new ServicesException("Failed to retrieve project. Please try again later.", ex);
         }
 
     }
@@ -94,7 +94,7 @@ public class ProjectService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Error while creating project");
-            throw new ProjectServiceException("Failed to create project. Please try again later.", ex);
+            throw new ServicesException("Failed to create project. Please try again later.", ex);
         }
     }
 
@@ -122,7 +122,7 @@ public class ProjectService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Error while updating project with id {id}", id);
-            throw new ProjectServiceException("Failed to update project. Please try again later.", ex);
+            throw new ServicesException("Failed to update project. Please try again later.", ex);
         }
     }
 
@@ -148,7 +148,7 @@ public class ProjectService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Error while deleting project with id {id}", id);
-            throw new ProjectServiceException("Failed to delete project. Please try again later.", ex);
+            throw new ServicesException("Failed to delete project. Please try again later.", ex);
         }
     }
 }
